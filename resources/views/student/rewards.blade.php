@@ -231,7 +231,7 @@
                             <div class="w-6 h-6 rounded-lg bg-primary/10 flex items-center justify-center shrink-0">
                                 <i class="fas fa-rocket text-primary text-[10px] sm:text-xs"></i>
                             </div>
-                            <span class="truncate">{{ $achievementData['next_achievement'] ? $achievementData['next_achievement']->short_title : 'Max' }}</span>
+                            <span class="truncate">{{ $achievementData['next_achievement'] ? $achievementData['next_achievement']->short_title : 'All Achieved' }}</span>
                         </h4>
                     </div>
                 </div>
@@ -248,8 +248,8 @@
                 </div>
                 @else
                 <div class="mt-6 sm:mt-8 py-5 px-8 brand-gradient rounded-[1.5rem] sm:rounded-[2rem] shadow-2xl shadow-primary/30 flex items-center gap-4 justify-center text-white">
-                    <i class="fas fa-trophy text-xl sm:text-2xl"></i>
-                    <span class="text-[10px] sm:text-xs font-black uppercase tracking-[3px]">Elite Level reached</span>
+                    <i class="fas fa-trophy text-xl sm:text-2xl text-amber-300 animate-bounce"></i>
+                    <span class="text-[10px] sm:text-xs font-black uppercase tracking-[3px]">All Milestones Achieved</span>
                 </div>
                 @endif
             </div>

@@ -111,20 +111,29 @@ class AchievementService
             ->orderBy('target_amount', 'asc')
             ->first();
 
-        // If no specifically active achievement found, look for ANY active achievement to show progress
-        if (!$nextAchievement) {
-            $nextAchievement = Achievement::active()
-            ->where(function ($query) use ($now) {
-                $query->whereNull('start_date')
-                      ->orWhere('start_date', '<=', $now);
-            })
-            ->where(function ($query) use ($now) {
-                $query->whereNull('end_date')
-                      ->orWhere('end_date', '>=', $now);
-            })
-            ->orderBy('priority', 'asc')
-            ->orderBy('target_amount', 'asc')
+        // Highest achieved/claimed milestone
+        $currentMilestone = $user->achievements()
+            ->wherePivotIn('status', ['unlocked', 'claimed'])
+            ->orderBy('priority', 'desc')
+            ->orderBy('target_amount', 'desc')
             ->first();
+
+        // If no locked active achievement is found:
+        // - If user has already achieved milestones ($currentMilestone exists), they have completed everything! Keep $nextAchievement as null.
+        // - Only if user has NO milestone achieved yet, fallback to the first active achievement so they have an initial goal.
+        if (!$nextAchievement && !$currentMilestone) {
+            $nextAchievement = Achievement::active()
+                ->where(function ($query) use ($now) {
+                    $query->whereNull('start_date')
+                          ->orWhere('start_date', '<=', $now);
+                })
+                ->where(function ($query) use ($now) {
+                    $query->whereNull('end_date')
+                          ->orWhere('end_date', '>=', $now);
+                })
+                ->orderBy('priority', 'asc')
+                ->orderBy('target_amount', 'asc')
+                ->first();
         }
 
         // Available earnings for the next achievement's period after claimed deductions
@@ -132,22 +141,19 @@ class AchievementService
             ? $user->getAvailableEarningsForRewards($nextAchievement->start_date, $nextAchievement->end_date)
             : 0;
 
-        // Current milestone (the highest achieved/claimed one)
-        $currentMilestone = $user->achievements()
-            ->wherePivotIn('status', ['unlocked', 'claimed'])
-            ->orderBy('priority', 'desc')
-            ->orderBy('target_amount', 'desc')
-            ->first();
-
-        $targetAmount = $nextAchievement ? $nextAchievement->target_amount : 1000;
+        $targetAmount = $nextAchievement ? $nextAchievement->target_amount : ($currentMilestone ? $currentMilestone->target_amount : 1000);
 
         $progressInRange = $currentEarningsInRange;
         $totalRange = $targetAmount;
-        $percentage = $totalRange > 0 ? min(100, max(0, ($progressInRange / $totalRange) * 100)) : 100;
+        $percentage = $nextAchievement 
+            ? ($totalRange > 0 ? min(100, max(0, ($progressInRange / $totalRange) * 100)) : 100)
+            : 100;
 
         // Overall progress percentage
         $maxTarget = Achievement::active()->max('target_amount') ?: 1000000;
-        $overallPercentage = min(100, ($user->getAvailableEarningsForRewards() / $maxTarget) * 100);
+        $overallPercentage = $nextAchievement 
+            ? min(100, ($user->getAvailableEarningsForRewards() / $maxTarget) * 100)
+            : 100;
 
         return [
             'total_earned' => $currentEarningsInRange,
