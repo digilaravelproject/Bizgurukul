@@ -92,7 +92,7 @@ class RegistrationService
                 $payment = $this->recordPayment($user, $bundle, $data, $pricing, $coupon);
 
                 // 7. Process Affiliate Commission
-                $this->processCommission($referrer, $user, $bundle);
+                $this->processCommission($referrer, $user, $bundle, $payment, $coupon);
 
                 // 8. Cleanup Lead
                 Lead::destroy($lead->id);
@@ -314,11 +314,14 @@ class RegistrationService
         return Payment::create($paymentData);
     }
 
-    protected function processCommission(?User $referrer, User $user, Bundle $bundle)
+    protected function processCommission(?User $referrer, User $user, Bundle $bundle, ?Payment $payment = null, ?Coupon $coupon = null)
     {
         if ($referrer) {
             $commissionService = app(\App\Services\CommissionCalculatorService::class);
-            $commissionAmount = $commissionService->calculateCommission($referrer, $bundle);
+            $actualAmount = ($payment && $coupon && is_null($coupon->package_id))
+                ? max(0, (float) $bundle->affiliate_price - (float) ($payment->discount_amount ?? 0))
+                : null;
+            $commissionAmount = $commissionService->calculateCommission($referrer, $bundle, $actualAmount, $coupon);
 
             if ($commissionAmount > 0) {
                 app(\App\Services\WalletService::class)->processCommission([

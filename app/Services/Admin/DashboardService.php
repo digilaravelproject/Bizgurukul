@@ -267,15 +267,52 @@ class DashboardService
             };
 
             // 1. Total Revenue in period (Captured & Success)
+            // For windowed periods, exclude redeemed CouponPackage purchases so their value is attributed to the redemption day.
             $paymentQuery = Payment::whereIn('status', ['success', 'captured']);
             if ($startDate) {
-                $paymentQuery->where('created_at', '>=', $startDate);
+                $paymentQuery->where('created_at', '>=', $startDate)
+                    ->where(function ($q) {
+                        $q->where('paymentable_type', '!=', \App\Models\CouponPackage::class)
+                          ->orWhereNull('paymentable_type')
+                          ->orWhereNotExists(function ($sub) {
+                              $sub->select(\Illuminate\Support\Facades\DB::raw(1))
+                                  ->from('payments as redemptions')
+                                  ->whereColumn('redemptions.coupon_id', 'payments.coupon_id')
+                                  ->whereIn('redemptions.status', ['success', 'captured'])
+                                  ->where(function ($p) {
+                                      $p->whereNotNull('redemptions.bundle_id')
+                                        ->orWhereNotNull('redemptions.course_id');
+                                  });
+                          });
+                    });
             }
-            $totalAmount = (float) $paymentQuery->sum('amount');
+
+            // Include prepaid CouponPackage credit redeemed on bundle/course purchases in this window
+            $prepaidCouponCredit = 0.0;
+            $prepaidCouponBase = 0.0;
+            if ($startDate) {
+                $prepaidStats = \Illuminate\Support\Facades\DB::table('payments')
+                    ->join('coupons', 'payments.coupon_id', '=', 'coupons.id')
+                    ->whereIn('payments.status', ['success', 'captured'])
+                    ->where('payments.created_at', '>=', $startDate)
+                    ->whereNotNull('coupons.package_id')
+                    ->where(function ($q) {
+                        $q->whereNotNull('payments.bundle_id')
+                          ->orWhereNotNull('payments.course_id');
+                    })
+                    ->selectRaw('COALESCE(SUM(payments.discount_amount), 0) as credit, COALESCE(SUM(payments.discount_amount / 1.18), 0) as base_credit')
+                    ->first();
+
+                $prepaidCouponCredit = (float) ($prepaidStats->credit ?? 0);
+                $prepaidCouponBase = (float) ($prepaidStats->base_credit ?? 0);
+            }
+
+            $totalAmount = (float) $paymentQuery->sum('amount') + $prepaidCouponCredit;
             if ($totalAmount <= 0) return 0.0;
 
-            // 2. Extract base price (using actual subtotal from database if available, falling back to GST-deducted amount)
-            $basePrice = (float) $paymentQuery->sum(\Illuminate\Support\Facades\DB::raw('COALESCE(subtotal, amount / 1.18)'));
+            // 2. Extract base price (guard against subtotal = 0 on non-zero payments)
+            $basePrice = (float) $paymentQuery->sum(\Illuminate\Support\Facades\DB::raw('CASE WHEN subtotal IS NOT NULL AND subtotal > 0 THEN subtotal ELSE amount / 1.18 END'))
+                + $prepaidCouponBase;
 
             // 3. Gateway Fee (2% of total collected amount)
             $gatewayFee = $totalAmount * 0.02;

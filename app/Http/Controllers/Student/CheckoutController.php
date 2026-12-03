@@ -418,10 +418,15 @@ class CheckoutController extends Controller
         if ($user->referrer) {
             $sponsor = $user->referrer;
             $commissionAmount = 0;
+            $coupon = $payment->coupon_id ? Coupon::find($payment->coupon_id) : null;
 
             if ($product instanceof \App\Models\Bundle) {
-                // Calculate full commission for the purchased/upgraded bundle
-                $targetComm = $this->commissionService->calculateCommission($sponsor, $product, $product->affiliate_price);
+                $paidAmount = ($coupon && is_null($coupon->package_id))
+                    ? max(0, (float) $product->affiliate_price - (float) ($payment->discount_amount ?? 0))
+                    : (float) $product->affiliate_price;
+
+                // Calculate full commission for the purchased/upgraded bundle (scaled if promo coupon applied)
+                $targetComm = $this->commissionService->calculateCommission($sponsor, $product, $paidAmount, $coupon);
 
                 // Get total commission already credited to sponsor for this user
                 $alreadyCredited = \App\Models\AffiliateCommission::where('affiliate_id', $sponsor->id)
@@ -431,7 +436,14 @@ class CheckoutController extends Controller
                 // Payable commission is the differential (target minus already paid)
                 $commissionAmount = max(0, $targetComm - $alreadyCredited);
             } elseif ($product instanceof Course) {
-                $commissionAmount = $product->commission_value ?? 0;
+                $commissionAmount = (float) ($product->commission_value ?? 0);
+                if ($coupon && is_null($coupon->package_id)) {
+                    $baseCoursePrice = (float) ($product->affiliate_price ?: $product->final_price ?: 0);
+                    if ($baseCoursePrice > 0) {
+                        $scale = min(1.0, max(0.0, (float) $payment->amount / $baseCoursePrice));
+                        $commissionAmount = round($commissionAmount * $scale, 2);
+                    }
+                }
             }
 
             if ($commissionAmount > 0) {

@@ -115,7 +115,7 @@ class BundleUpgradeService
     /**
      * Centralized Safe Commission Disbursement with Upgrade Delta Calculation
      */
-    protected function disburseSponsorCommission(User $user, Bundle $bundle)
+    protected function disburseSponsorCommission(User $user, Bundle $bundle, ?float $paidAmount = null, ?\App\Models\Coupon $coupon = null)
     {
         if (!$user->referred_by) {
             return;
@@ -126,8 +126,8 @@ class BundleUpgradeService
             return;
         }
 
-        // Full commission for the target upgraded bundle
-        $targetCommission = $this->commissionCalculator->calculateCommission($sponsor, $bundle);
+        // Full commission for the target upgraded bundle (scaled if promo coupon applied)
+        $targetCommission = $this->commissionCalculator->calculateCommission($sponsor, $bundle, $paidAmount, $coupon);
 
         // Check if sponsor has already received any commission for this referred user in the past
         $alreadyCreditedCommission = \App\Models\AffiliateCommission::where('affiliate_id', $sponsor->id)
