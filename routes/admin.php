@@ -91,11 +91,15 @@ Route::middleware(['auth'])
                 Route::put('/{key}', [EmailTemplateController::class, 'update'])->name('update');
             });
 
+        });
+
+        // Affiliate Achievements, Rewards & Offers (accessible via manage-affiliate, manage-settings, or manage-transactions)
+        Route::middleware(['permission:manage-affiliate|manage-settings|manage-transactions'])->group(function () {
             Route::resource('achievements', \App\Http\Controllers\Admin\AchievementController::class)->except(['show']);
             Route::post('achievements/{achievement}/toggle-status', [\App\Http\Controllers\Admin\AchievementController::class, 'toggleStatus'])->name('achievements.toggle-status');
             Route::get('achievements/{achievement}/qualified', [\App\Http\Controllers\Admin\AchievementController::class, 'qualifiedUsers'])->name('achievements.qualified');
             Route::get('reward-dashboard', [\App\Http\Controllers\Admin\RewardReportController::class, 'index'])->name('rewards.dashboard');
-            
+
             // Offers Management (Time-Sensitive Offers)
             Route::resource('offers', \App\Http\Controllers\Admin\OfferController::class)->except(['show']);
         });
@@ -109,28 +113,52 @@ Route::middleware(['auth'])
             Route::get('/orders/{id}/invoice/download', [\App\Http\Controllers\Admin\OrderController::class, 'downloadInvoice'])->name('orders.invoice.download');
         });
 
-        // Courses & Related (managed by manage-courses)
-        Route::middleware(['permission:manage-courses'])->group(function () {
+        // Coupon Packages & Coupons (managed by manage-coupons or manage-courses)
+        Route::middleware(['permission:manage-coupons|manage-courses'])->group(function () {
             Route::resource('coupon-packages', CouponPackageController::class);
 
-        // Bundles (managed by manage-bundles)
-        Route::middleware(['permission:manage-bundles'])->group(function () {
+            Route::controller(CouponController::class)->prefix('coupons')->name('coupons.')->group(function () {
+                Route::get('/', 'index')->name('index');
+                Route::post('/store', 'store')->name('store');
+                Route::get('/{id}/edit', 'edit')->name('edit');
+                Route::delete('/{id}', 'destroy')->name('destroy');
+            });
+        });
+
+        // Bundles (managed by manage-bundles or manage-courses)
+        Route::middleware(['permission:manage-bundles|manage-courses'])->group(function () {
             Route::resource('bundles', BundleController::class);
         });
 
-        // Certificates (managed by manage-certificates)
-        Route::middleware(['permission:manage-certificates'])->group(function () {
+        // Certificates (managed by manage-certificates or manage-courses)
+        Route::middleware(['permission:manage-certificates|manage-courses'])->group(function () {
             Route::get('certificate-settings', [CertificateSettingController::class, 'index'])->name('certificate.settings');
             Route::post('certificate-settings', [CertificateSettingController::class, 'store'])->name('certificate.settings.store');
         });
 
-            // Categories
+        // Categories (managed by manage-categories or manage-courses)
+        Route::middleware(['permission:manage-categories|manage-courses'])->group(function () {
             Route::prefix('categories')->name('categories.')->group(function () {
                 Route::get('/', [CategoryController::class, 'index'])->name('index');
                 Route::post('/store', [CategoryController::class, 'store'])->name('store');
                 Route::put('/update/{id}', [CategoryController::class, 'update'])->name('update');
                 Route::delete('/delete/{id}', [CategoryController::class, 'destroy'])->name('delete');
             });
+        });
+
+        // Lessons (managed by manage-lessons or manage-courses)
+        Route::middleware(['permission:manage-lessons|manage-courses'])->group(function () {
+            Route::prefix('lessons')->name('lessons.')->group(function () {
+                Route::get('/all-lessons', [LessonController::class, 'allLessons'])->name('all');
+                Route::get('/create/{course_id}', [LessonController::class, 'create'])->name('create');
+                Route::post('/store', [LessonController::class, 'store'])->name('store');
+                Route::get('/edit/{id}', [LessonController::class, 'edit'])->name('edit');
+                Route::delete('/delete/{id}', [LessonController::class, 'destroy'])->name('delete');
+            });
+        });
+
+        // Courses & Related (managed by manage-courses)
+        Route::middleware(['permission:manage-courses'])->group(function () {
 
             // Courses
             Route::prefix('courses')->name('courses.')->group(function () {
@@ -148,15 +176,6 @@ Route::middleware(['auth'])
                 Route::post('/lessons/reorder', [CourseController::class, 'reorderLessons'])->name('lessons.reorder');
                 Route::post('/{id}/resource/store', [CourseController::class, 'storeResource'])->name('resource.store');
                 Route::post('/lessons/upload-chunk', [VideoUploadController::class, 'uploadChunk'])->name('lesson.upload-chunk');
-            });
-
-            // Lessons (Direct Access)
-            Route::prefix('lessons')->name('lessons.')->group(function () {
-                Route::get('/all-lessons', [LessonController::class, 'allLessons'])->name('all');
-                Route::get('/create/{course_id}', [LessonController::class, 'create'])->name('create');
-                Route::post('/store', [LessonController::class, 'store'])->name('store');
-                Route::get('/edit/{id}', [LessonController::class, 'edit'])->name('edit');
-                Route::delete('/delete/{id}', [LessonController::class, 'destroy'])->name('delete');
             });
 
             // Video
@@ -183,14 +202,6 @@ Route::middleware(['auth'])
                 ->name('beginner-guide.destroy');
             Route::post('/beginner-guide/progress', [\App\Http\Controllers\Admin\BeginnerGuideController::class, 'updateProgress'])
                 ->name('beginner-guide.progress');
-
-            // Coupons
-            Route::controller(CouponController::class)->prefix('coupons')->name('coupons.')->group(function () {
-                Route::get('/', 'index')->name('index');
-                Route::post('/store', 'store')->name('store');
-                Route::get('/{id}/edit', 'edit')->name('edit');
-                Route::delete('/{id}', 'destroy')->name('destroy');
-            });
 
             // Dynamic Resource Management
             Route::prefix('resource-categories')->name('resource-categories.')->group(function () {
@@ -255,9 +266,12 @@ Route::middleware(['auth'])
             });
         });
 
-        Route::middleware(['permission:manage-settings'])->group(function () {
+        // Activity Logs (managed by view-activity-logs or manage-settings)
+        Route::middleware(['permission:view-activity-logs|manage-settings'])->group(function () {
             Route::get('/activity-logs', [\App\Http\Controllers\Admin\ActivityLogController::class, 'index'])->name('activity-logs.index');
-            
+        });
+
+        Route::middleware(['permission:manage-settings'])->group(function () {
             // Survey Management
             Route::prefix('surveys')->name('surveys.')->group(function () {
                 Route::get('/', [\App\Http\Controllers\Admin\SurveyController::class, 'index'])->name('index');
@@ -273,9 +287,8 @@ Route::middleware(['auth'])
         // Also protected by controller middleware, but grouping anyway
         Route::resource('roles', RoleController::class);
 
-        // Transactions, Affiliate, Payouts & verifications (managed by manage-transactions)
-        Route::middleware(['permission:manage-transactions'])->group(function () {
-            // Affiliate System
+        // Affiliate System (managed by manage-affiliate or manage-transactions)
+        Route::middleware(['permission:manage-affiliate|manage-transactions'])->group(function () {
             Route::prefix('affiliate')->name('affiliate.')->group(function () {
                 // Rules
                 Route::get('/rules', [CommissionRuleController::class, 'index'])->name('rules.index');
@@ -298,8 +311,10 @@ Route::middleware(['auth'])
                 Route::post('/users/{id}/rules', [AffiliateController::class, 'storeRule'])->name('users.rules.store');
                 Route::delete('/users/rules/{id}', [AffiliateController::class, 'deleteRule'])->name('users.rules.delete');
             });
+        });
 
-            // Payouts & Verifications
+        // Payouts (managed by manage-payouts, manage-affiliate, or manage-transactions)
+        Route::middleware(['permission:manage-payouts|manage-affiliate|manage-transactions'])->group(function () {
             Route::prefix('payouts')->name('payouts.')->group(function () {
                 Route::get('/', [PayoutController::class, 'index'])->name('index');
                 Route::post('/approve/{id}', [PayoutController::class, 'approve'])->name('approve');
@@ -307,7 +322,10 @@ Route::middleware(['auth'])
                 Route::get('/check-new', [PayoutController::class, 'checkNew'])->name('check_new');
                 Route::post('/early-approve/{id}', [PayoutController::class, 'earlyApproveCommission'])->name('commission.early_approve');
             });
+        });
 
+        // Verifications (managed by manage-kyc or manage-transactions)
+        Route::middleware(['permission:manage-kyc|manage-transactions'])->group(function () {
             Route::prefix('verifications')->name('verifications.')->group(function () {
                 Route::get('/', [ProfileVerificationController::class, 'index'])->name('index');
                 Route::get('/check-new', [ProfileVerificationController::class, 'checkNew'])->name('check_new');
