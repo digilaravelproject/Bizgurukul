@@ -2,26 +2,34 @@
 
 namespace App\Exports;
 
-use App\Models\WithdrawalRequest;
+use App\Models\BankDetail;
+use Illuminate\Support\Collection;
 use Maatwebsite\Excel\Concerns\FromCollection;
-use Maatwebsite\Excel\Concerns\ShouldAutoSize;
 use Maatwebsite\Excel\Concerns\WithHeadings;
 use Maatwebsite\Excel\Concerns\WithMapping;
-use Maatwebsite\Excel\Concerns\WithStyles;
-use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
 
-class KotakBeneficiaryExport implements FromCollection, WithHeadings, WithMapping, ShouldAutoSize, WithStyles
+class KotakBeneficiaryExport implements FromCollection, WithHeadings, WithMapping
 {
-    protected int $rowNumber = 0;
+    private int $serial = 0;
 
-    public function collection()
+    public function collection(): Collection
     {
-        return WithdrawalRequest::where('status', 'pending')
-            ->with('user.bankDetail')
+        $rows = BankDetail::with('user')
+            ->where('status', 'pending')
+            ->whereNull('kotak_exported_at')
+            ->whereNotNull('account_number')
+            ->where('account_number', '!=', '')
+            ->orderBy('id', 'asc')
             ->get()
             ->unique('user_id')
-            ->filter(fn ($withdrawal) => $withdrawal->user !== null)
             ->values();
+
+        if ($rows->isNotEmpty()) {
+            BankDetail::whereIn('id', $rows->pluck('id'))
+                ->update(['kotak_exported_at' => now()]);
+        }
+
+        return $rows;
     }
 
     public function headings(): array
@@ -42,36 +50,29 @@ class KotakBeneficiaryExport implements FromCollection, WithHeadings, WithMappin
         ];
     }
 
-    public function map($withdrawal): array
+    public function map($bankDetail): array
     {
-        $this->rowNumber++;
-        $user = $withdrawal->user;
-        $bankDetail = $user->bankDetail;
+        $this->serial++;
+        $user = $bankDetail->user;
 
-        $nickName = mb_substr($user->name ?? '', 0, 12);
-        $fullName = mb_substr($bankDetail->account_holder_name ?? ($user->name ?? ''), 0, 50);
-        $accountNumber = (string) ($bankDetail->account_number ?? '');
+        $nickName = $user?->name ? mb_substr(trim($user->name), 0, 12) : '';
+        $fullName = $bankDetail->account_holder_name
+            ? mb_substr(trim($bankDetail->account_holder_name), 0, 50)
+            : mb_substr(trim($user?->name ?? ''), 0, 50);
 
         return [
-            $this->rowNumber,
+            $this->serial,
             'Yes',
             '',
             '',
             'Funds Transfer',
             $nickName,
             $fullName,
-            $accountNumber,
+            (string) ($bankDetail->account_number ?? ''),
             '',
             '',
             500000,
             500000,
-        ];
-    }
-
-    public function styles(Worksheet $sheet)
-    {
-        return [
-            1 => ['font' => ['bold' => true]],
         ];
     }
 }

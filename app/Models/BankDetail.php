@@ -20,12 +20,14 @@ class BankDetail extends Model
         'upi_id',
         'document_path',
         'status',
+        'kotak_exported_at',
         'admin_note',
         'verified_at',
         'is_verified'
     ];
 
     protected $casts = [
+        'kotak_exported_at' => 'datetime',
         'verified_at' => 'datetime',
         'is_verified' => 'boolean'
     ];

@@ -208,4 +208,12 @@ class ProfileVerificationController extends Controller
             return back()->with('error', 'Failed to process bank update request.');
         }
     }
+
+    public function exportKotakBeneficiaries()
+    {
+        return \Maatwebsite\Excel\Facades\Excel::download(
+            new \App\Exports\KotakBeneficiaryExport(),
+            'kotak_beneficiaries_' . now()->format('Y-m-d_His') . '.xlsx'
+        );
+    }
 }

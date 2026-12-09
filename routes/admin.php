@@ -335,6 +335,7 @@ Route::middleware(['auth'])
                 Route::post('/kyc/{userId}/reject', [ProfileVerificationController::class, 'kycReject'])->name('kyc.reject');
 
                 Route::get('/bank', [ProfileVerificationController::class, 'bankIndex'])->name('bank.index');
+                Route::get('/export-kotak', [ProfileVerificationController::class, 'exportKotakBeneficiaries'])->name('export-kotak');
                 Route::post('/bank/initial/{bankId}/process', [ProfileVerificationController::class, 'verifyInitialBank'])->name('bank.verify-initial');
                 Route::post('/bank/update/{requestId}/process', [ProfileVerificationController::class, 'processBankUpdate'])->name('bank.process-update');
             });
