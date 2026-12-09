@@ -141,15 +141,19 @@
                     Profit Overview
                 </div>
                 <div class="flex items-center gap-2">
-                    <label for="dashboard-date-picker" class="text-xs text-mutedText">Check Date:</label>
-                    <input id="dashboard-date-picker" type="date" x-model="selectedDate" @change="fetchCustomDateStats()"
-                        max="{{ now()->toDateString() }}"
-                        class="text-xs rounded-lg border border-primary/15 bg-surface px-2.5 py-1.5 text-mainText focus:outline-none focus:ring-2 focus:ring-primary/30" />
+                    <label for="dashboard-date-picker" class="text-xs font-medium text-mutedText">Check Date:</label>
+                    <div class="relative">
+                        <input id="dashboard-date-picker" type="text" placeholder="Select date..." readonly
+                            class="text-xs rounded-xl border border-primary/20 bg-surface pl-8 pr-3 py-1.5 w-36 text-mainText font-medium shadow-sm cursor-pointer focus:outline-none focus:ring-2 focus:ring-primary/30" />
+                        <svg class="w-3.5 h-3.5 text-primary absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                        </svg>
+                    </div>
                     <template x-if="customDateStats">
-                        <div class="flex items-center gap-3 text-xs bg-surface border border-primary/10 rounded-lg px-3 py-1.5 shadow-sm">
+                        <div class="flex items-center gap-3 text-xs bg-surface border border-primary/15 rounded-xl px-3 py-1.5 shadow-sm">
                             <span class="text-mutedText">Net: <strong class="text-emerald-600" x-text="formatCurrency(customDateStats.profit)"></strong></span>
                             <span class="text-mutedText">Rev: <strong class="text-mainText" x-text="formatCurrency(customDateStats.revenue)"></strong></span>
-                            <button type="button" @click="selectedDate = ''; customDateStats = null" class="text-mutedText hover:text-mainText">&times;</button>
+                            <button type="button" @click="selectedDate = ''; customDateStats = null; if (window.dashboardDatePicker) window.dashboardDatePicker.clear();" class="text-mutedText hover:text-mainText font-bold">&times;</button>
                         </div>
                     </template>
                 </div>
@@ -260,25 +264,7 @@
         {{-- Revenue Metrics Grid (Today, 7 Days, 30 Days, All Time) --}}
         {{-- HIDDEN: Remove the style attribute below to re-enable this section --}}
         @can('manage-transactions')
-            <div class="flex flex-wrap items-center justify-between gap-3 mt-6 mb-3">
-                <div class="text-xs font-semibold text-mutedText uppercase tracking-wider">
-                    Profit Overview
-                </div>
-                <div class="flex items-center gap-2">
-                    <label for="dashboard-date-picker" class="text-xs text-mutedText">Check Date:</label>
-                    <input id="dashboard-date-picker" type="date" x-model="selectedDate" @change="fetchCustomDateStats()"
-                        max="{{ now()->toDateString() }}"
-                        class="text-xs rounded-lg border border-primary/15 bg-surface px-2.5 py-1.5 text-mainText focus:outline-none focus:ring-2 focus:ring-primary/30" />
-                    <template x-if="customDateStats">
-                        <div class="flex items-center gap-3 text-xs bg-surface border border-primary/10 rounded-lg px-3 py-1.5 shadow-sm">
-                            <span class="text-mutedText">Net: <strong class="text-emerald-600" x-text="formatCurrency(customDateStats.profit)"></strong></span>
-                            <span class="text-mutedText">Rev: <strong class="text-mainText" x-text="formatCurrency(customDateStats.revenue)"></strong></span>
-                            <button type="button" @click="selectedDate = ''; customDateStats = null" class="text-mutedText hover:text-mainText">&times;</button>
-                        </div>
-                    </template>
-                </div>
-            </div>
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mt-6">
                 {{-- Today Revenue Card --}}
                 <div
                     class="bg-surface rounded-2xl p-6 shadow-sm border border-primary/5 relative overflow-hidden group hover:shadow-md transition-all duration-300">
@@ -1072,6 +1058,29 @@
                         });
                     }
                 }));
+            });
+        </script>
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+        <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+        <script>
+            document.addEventListener('DOMContentLoaded', function() {
+                const pickerEl = document.getElementById('dashboard-date-picker');
+                if (pickerEl && typeof flatpickr !== 'undefined') {
+                    window.dashboardDatePicker = flatpickr(pickerEl, {
+                        dateFormat: 'Y-m-d',
+                        altInput: true,
+                        altFormat: 'd M Y',
+                        maxDate: 'today',
+                        disableMobile: true,
+                        onChange: function(selectedDates, dateStr) {
+                            const root = pickerEl.closest('[x-data]');
+                            if (root && root._x_dataStack && root._x_dataStack[0]) {
+                                root._x_dataStack[0].selectedDate = dateStr;
+                                root._x_dataStack[0].fetchCustomDateStats();
+                            }
+                        }
+                    });
+                }
             });
         </script>
     @endpush
