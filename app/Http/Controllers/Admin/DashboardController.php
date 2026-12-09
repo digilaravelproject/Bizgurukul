@@ -29,10 +29,18 @@ class DashboardController extends Controller
 
         $period = $request->input('period', 'month');
         $month = $request->input('month');
-        return response()->json([
+        $date = $request->input('date');
+
+        $response = [
             'aggregate' => $this->dashboardService->getAggregateStats(),
             'chart' => $this->dashboardService->getSalesChartData($period, $month),
-        ]);
+        ];
+
+        if ($date) {
+            $response['custom_date'] = $this->dashboardService->getCustomDateStats($date);
+        }
+
+        return response()->json($response);
     }
 
 }

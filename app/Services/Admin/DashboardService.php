@@ -119,6 +119,7 @@ class DashboardService
                     // Profit Cards
                     [
                         'today_profit'        => $this->calculateProfit('today'),
+                        'yesterday_profit'    => $this->calculateProfit('yesterday'),
                         'seven_days_profit'   => $this->calculateProfit('last_7_days'),
                         'thirty_days_profit'  => $this->calculateProfit('last_30_days'),
                         'all_time_profit'     => $this->calculateProfit('all_time'),
@@ -150,6 +151,7 @@ class DashboardService
         return [
             'total_revenue'         => (float) Payment::whereIn('status', $statuses)->sum('amount'),
             'today_revenue'         => (float) Payment::whereIn('status', $statuses)->whereDate('created_at', $today)->sum('amount'),
+            'yesterday_revenue'     => (float) Payment::whereIn('status', $statuses)->whereDate('created_at', Carbon::yesterday())->sum('amount'),
             'seven_days_revenue'    => (float) Payment::whereIn('status', $statuses)->where('created_at', '>=', Carbon::now()->subDays(7))->sum('amount'),
             'thirty_days_revenue'   => (float) Payment::whereIn('status', $statuses)->where('created_at', '>=', Carbon::now()->subDays(30))->sum('amount'),
             'all_time_revenue'      => (float) Payment::whereIn('status', $statuses)->sum('amount'),
@@ -232,9 +234,9 @@ class DashboardService
         return [
             'total_users' => 0, 'new_users_today' => 0, 'active_students' => 0,
             'total_courses' => 0, 'active_courses' => 0,
-            'total_revenue' => 0, 'today_revenue' => 0, 'seven_days_revenue' => 0, 'thirty_days_revenue' => 0, 'all_time_revenue' => 0,
+            'total_revenue' => 0, 'today_revenue' => 0, 'yesterday_revenue' => 0, 'seven_days_revenue' => 0, 'thirty_days_revenue' => 0, 'all_time_revenue' => 0,
             'revenue_growth' => 0, 'total_paid_commission' => 0, 'pending_commission' => 0, 'sales_today' => 0,
-            'today_profit' => 0, 'seven_days_profit' => 0, 'thirty_days_profit' => 0, 'all_time_profit' => 0,
+            'today_profit' => 0, 'yesterday_profit' => 0, 'seven_days_profit' => 0, 'thirty_days_profit' => 0, 'all_time_profit' => 0,
             'recent_registrations' => [], 'top_courses' => [], 'bundle_stats' => [], 'recent_transactions' => [],
             'total_hold_commission' => 0, 'total_available_commission' => 0, 'hold_commissions_details' => [],
             'available_commissions_details' => [],
@@ -256,22 +258,55 @@ class DashboardService
      *                   (DB already stores effective amount: differential for upgrades)
      *   Net Profit    = Base Price − Commission − Gateway Fee
      */
-    private function calculateProfit(string $period): float
+    public function getCustomDateStats(string $date): array
     {
         try {
-            $startDate = match ($period) {
-                'today'        => Carbon::today(),
-                'last_7_days'  => Carbon::now()->subDays(7),
-                'last_30_days' => Carbon::now()->subDays(30),
-                default        => null,
-            };
+            $targetDate = Carbon::parse($date);
+            $startDate = $targetDate->copy()->startOfDay();
+            $endDate = $targetDate->copy()->endOfDay();
 
+            return [
+                'date'    => $targetDate->toDateString(),
+                'revenue' => (float) Payment::whereIn('status', ['success', 'captured'])
+                    ->whereBetween('created_at', [$startDate, $endDate])
+                    ->sum('amount'),
+                'profit'  => $this->calculateProfitForRange($startDate, $endDate),
+            ];
+        } catch (\Exception $e) {
+            Log::error('Dashboard Custom Date Stats Error: ' . $e->getMessage());
+            return [
+                'date'    => $date,
+                'revenue' => 0.0,
+                'profit'  => 0.0,
+            ];
+        }
+    }
+
+    private function calculateProfit(string $period): float
+    {
+        [$startDate, $endDate] = match ($period) {
+            'today'        => [Carbon::today(), null],
+            'yesterday'    => [Carbon::yesterday()->startOfDay(), Carbon::yesterday()->endOfDay()],
+            'last_7_days'  => [Carbon::now()->subDays(7), null],
+            'last_30_days' => [Carbon::now()->subDays(30), null],
+            default        => [null, null],
+        };
+
+        return $this->calculateProfitForRange($startDate, $endDate);
+    }
+
+    private function calculateProfitForRange(?Carbon $startDate, ?Carbon $endDate = null): float
+    {
+        try {
             // 1. Total Revenue in period (Captured & Success)
             // For windowed periods, exclude redeemed CouponPackage purchases so their value is attributed to the redemption day.
             $paymentQuery = Payment::whereIn('status', ['success', 'captured']);
             if ($startDate) {
-                $paymentQuery->where('created_at', '>=', $startDate)
-                    ->where(function ($q) {
+                $paymentQuery->where('created_at', '>=', $startDate);
+                if ($endDate) {
+                    $paymentQuery->where('created_at', '<=', $endDate);
+                }
+                $paymentQuery->where(function ($q) {
                         $q->where('paymentable_type', '!=', \App\Models\CouponPackage::class)
                           ->orWhereNull('paymentable_type')
                           ->orWhereNotExists(function ($sub) {
@@ -291,10 +326,14 @@ class DashboardService
             $prepaidCouponCredit = 0.0;
             $prepaidCouponBase = 0.0;
             if ($startDate) {
-                $prepaidStats = \Illuminate\Support\Facades\DB::table('payments')
+                $prepaidQuery = \Illuminate\Support\Facades\DB::table('payments')
                     ->join('coupons', 'payments.coupon_id', '=', 'coupons.id')
                     ->whereIn('payments.status', ['success', 'captured'])
-                    ->where('payments.created_at', '>=', $startDate)
+                    ->where('payments.created_at', '>=', $startDate);
+                if ($endDate) {
+                    $prepaidQuery->where('payments.created_at', '<=', $endDate);
+                }
+                $prepaidStats = $prepaidQuery
                     ->whereNotNull('coupons.package_id')
                     ->where(function ($q) {
                         $q->whereNotNull('payments.bundle_id')
@@ -338,6 +377,9 @@ class DashboardService
 
             if ($startDate) {
                 $commissionQuery->where('created_at', '>=', $startDate);
+                if ($endDate) {
+                    $commissionQuery->where('created_at', '<=', $endDate);
+                }
             }
             $totalCommission = (float) $commissionQuery->sum('amount');
 

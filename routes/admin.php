@@ -317,6 +317,7 @@ Route::middleware(['auth'])
         Route::middleware(['permission:manage-payouts|manage-affiliate|manage-transactions'])->group(function () {
             Route::prefix('payouts')->name('payouts.')->group(function () {
                 Route::get('/', [PayoutController::class, 'index'])->name('index');
+                Route::get('/export-kotak', [PayoutController::class, 'exportKotakBeneficiaries'])->name('export-kotak');
                 Route::post('/approve/{id}', [PayoutController::class, 'approve'])->name('approve');
                 Route::post('/reject/{id}', [PayoutController::class, 'reject'])->name('reject');
                 Route::get('/check-new', [PayoutController::class, 'checkNew'])->name('check_new');

@@ -9,17 +9,23 @@
             <p class="text-xs text-mutedText font-semibold mt-1">Review and process partner withdrawal requests securely.</p>
         </div>
 
-        {{-- Entries Per Page Selector --}}
-        <div class="flex items-center gap-3 bg-surface px-4 py-2 rounded-2xl border border-primary/10 shadow-sm">
-            <span class="text-[10px] font-black uppercase tracking-widest text-mutedText">Show</span>
-            <select x-model="perPage" @change="fetchPayouts()" class="bg-transparent text-sm font-black text-primary outline-none cursor-pointer">
-                <option value="10">10</option>
-                <option value="20">20</option>
-                <option value="50">50</option>
-                <option value="100">100</option>
-                <option value="200">200</option>
-            </select>
-            <span class="text-[10px] font-black uppercase tracking-widest text-mutedText">Entries</span>
+        <div class="flex flex-wrap items-center gap-3">
+            <a href="{{ route('admin.payouts.export-kotak') }}" class="inline-flex items-center gap-2 bg-primary text-white text-xs font-black uppercase tracking-widest px-4 py-2.5 rounded-2xl shadow-sm hover:opacity-90 transition">
+                <i class="fas fa-file-excel"></i> Export Kotak Beneficiaries
+            </a>
+
+            {{-- Entries Per Page Selector --}}
+            <div class="flex items-center gap-3 bg-surface px-4 py-2 rounded-2xl border border-primary/10 shadow-sm">
+                <span class="text-[10px] font-black uppercase tracking-widest text-mutedText">Show</span>
+                <select x-model="perPage" @change="fetchPayouts()" class="bg-transparent text-sm font-black text-primary outline-none cursor-pointer">
+                    <option value="10">10</option>
+                    <option value="20">20</option>
+                    <option value="50">50</option>
+                    <option value="100">100</option>
+                    <option value="200">200</option>
+                </select>
+                <span class="text-[10px] font-black uppercase tracking-widest text-mutedText">Entries</span>
+            </div>
         </div>
     </div>
 

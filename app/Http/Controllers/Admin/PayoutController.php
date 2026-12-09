@@ -8,6 +8,8 @@ use App\Services\WalletService;
 use App\Repositories\WalletRepository;
 use Illuminate\Support\Facades\Mail;
 use App\Mail\WithdrawalApprovedMail;
+use App\Exports\KotakBeneficiaryExport;
+use Maatwebsite\Excel\Facades\Excel;
 
 class PayoutController extends Controller
 {
@@ -92,6 +94,14 @@ class PayoutController extends Controller
             }
             return back()->with('error', $e->getMessage());
         }
+    }
+
+    public function exportKotakBeneficiaries()
+    {
+        return Excel::download(
+            new KotakBeneficiaryExport(),
+            'kotak_beneficiaries_' . now()->format('Y-m-d') . '.xlsx'
+        );
     }
 
     public function checkNew()

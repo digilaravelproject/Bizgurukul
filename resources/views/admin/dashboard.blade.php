@@ -136,7 +136,25 @@
         {{-- Formula: Revenue − GST(18%) − Affiliate Commission − GW(2%) --}}
         {{-- ═══════════════════════════════════════════════════════════ --}}
         @can('manage-transactions')
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mt-6">
+            <div class="flex flex-wrap items-center justify-between gap-3 mt-6 mb-3">
+                <div class="text-xs font-semibold text-mutedText uppercase tracking-wider">
+                    Profit Overview
+                </div>
+                <div class="flex items-center gap-2">
+                    <label for="dashboard-date-picker" class="text-xs text-mutedText">Check Date:</label>
+                    <input id="dashboard-date-picker" type="date" x-model="selectedDate" @change="fetchCustomDateStats()"
+                        max="{{ now()->toDateString() }}"
+                        class="text-xs rounded-lg border border-primary/15 bg-surface px-2.5 py-1.5 text-mainText focus:outline-none focus:ring-2 focus:ring-primary/30" />
+                    <template x-if="customDateStats">
+                        <div class="flex items-center gap-3 text-xs bg-surface border border-primary/10 rounded-lg px-3 py-1.5 shadow-sm">
+                            <span class="text-mutedText">Net: <strong class="text-emerald-600" x-text="formatCurrency(customDateStats.profit)"></strong></span>
+                            <span class="text-mutedText">Rev: <strong class="text-mainText" x-text="formatCurrency(customDateStats.revenue)"></strong></span>
+                            <button type="button" @click="selectedDate = ''; customDateStats = null" class="text-mutedText hover:text-mainText">&times;</button>
+                        </div>
+                    </template>
+                </div>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
 
                 {{-- Today Profit --}}
                 <div
@@ -157,6 +175,9 @@
                         </div>
                         {{-- <p class="text-xs font-semibold text-mutedText uppercase tracking-wider">Today Profit</p> --}}
                         <h3 class="text-2xl font-bold text-emerald-600 mt-1" x-text="formatCurrency(stats.today_profit)"></h3>
+                        <p class="text-xs text-mutedText mt-1">
+                            Yesterday Net: <span class="font-semibold text-mainText" x-text="formatCurrency(stats.yesterday_profit)"></span>
+                        </p>
                         {{-- <p class="text-[10px] text-mutedText mt-2 leading-relaxed">After GST · Commission · 2% GW</p> --}}
                     </div>
                 </div>
@@ -239,7 +260,25 @@
         {{-- Revenue Metrics Grid (Today, 7 Days, 30 Days, All Time) --}}
         {{-- HIDDEN: Remove the style attribute below to re-enable this section --}}
         @can('manage-transactions')
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mt-6">
+            <div class="flex flex-wrap items-center justify-between gap-3 mt-6 mb-3">
+                <div class="text-xs font-semibold text-mutedText uppercase tracking-wider">
+                    Profit Overview
+                </div>
+                <div class="flex items-center gap-2">
+                    <label for="dashboard-date-picker" class="text-xs text-mutedText">Check Date:</label>
+                    <input id="dashboard-date-picker" type="date" x-model="selectedDate" @change="fetchCustomDateStats()"
+                        max="{{ now()->toDateString() }}"
+                        class="text-xs rounded-lg border border-primary/15 bg-surface px-2.5 py-1.5 text-mainText focus:outline-none focus:ring-2 focus:ring-primary/30" />
+                    <template x-if="customDateStats">
+                        <div class="flex items-center gap-3 text-xs bg-surface border border-primary/10 rounded-lg px-3 py-1.5 shadow-sm">
+                            <span class="text-mutedText">Net: <strong class="text-emerald-600" x-text="formatCurrency(customDateStats.profit)"></strong></span>
+                            <span class="text-mutedText">Rev: <strong class="text-mainText" x-text="formatCurrency(customDateStats.revenue)"></strong></span>
+                            <button type="button" @click="selectedDate = ''; customDateStats = null" class="text-mutedText hover:text-mainText">&times;</button>
+                        </div>
+                    </template>
+                </div>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
                 {{-- Today Revenue Card --}}
                 <div
                     class="bg-surface rounded-2xl p-6 shadow-sm border border-primary/5 relative overflow-hidden group hover:shadow-md transition-all duration-300">
@@ -249,6 +288,9 @@
                     <div class="relative z-10">
                         <p class="text-sm font-medium text-mutedText">Today Revenue</p>
                         <h3 class="text-2xl font-bold text-mainText mt-1" x-text="formatCurrency(stats.today_revenue)"></h3>
+                        <p class="text-xs text-mutedText mt-1">
+                            Yesterday: <span class="font-semibold text-mainText" x-text="formatCurrency(stats.yesterday_revenue)"></span>
+                        </p>
                     </div>
                 </div>
 
@@ -719,6 +761,8 @@
                     loading: false,
                     period: 'month',
                     selectedMonth: null,
+                    selectedDate: '{{ now()->subDay()->toDateString() }}',
+                    customDateStats: null,
                     availableMonths: [],
                     lastUpdated: new Date().toLocaleTimeString(),
                     showPayoutModal: false,
@@ -738,10 +782,12 @@
                         available_commissions_details: [],
                         paid_commissions_details: [],
                         today_revenue: 0,
+                        yesterday_revenue: 0,
                         seven_days_revenue: 0,
                         thirty_days_revenue: 0,
                         all_time_revenue: 0,
                         today_profit: 0,
+                        yesterday_profit: 0,
                         seven_days_profit: 0,
                         thirty_days_profit: 0,
                         all_time_profit: 0,
@@ -755,10 +801,27 @@
                     init() {
                         this.$nextTick(() => {
                             this.fetchStats();
+                            this.fetchCustomDateStats();
                         });
                         setInterval(() => {
                             this.fetchStats();
                         }, 300000);
+                    },
+
+                    async fetchCustomDateStats() {
+                        if (!this.selectedDate) {
+                            this.customDateStats = null;
+                            return;
+                        }
+                        try {
+                            const url = `{{ route('admin.dashboard.stats') }}?date=${encodeURIComponent(this.selectedDate)}`;
+                            const response = await fetch(url);
+                            if (!response.ok) throw new Error('Network error');
+                            const data = await response.json();
+                            this.customDateStats = data.custom_date || null;
+                        } catch (error) {
+                            console.error('Custom date fetch failed:', error);
+                        }
                     },
 
                     async fetchStats(month = null) {
