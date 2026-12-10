@@ -598,21 +598,23 @@
         <div x-show="bankInitialModalOpen" x-cloak class="fixed inset-0 z-[100] overflow-hidden">
             <div class="fixed inset-0 bg-mainText/90 backdrop-blur-xl animate-fadeIn" @click="bankInitialModalOpen = false">
             </div>
-            <div class="flex min-h-screen items-center justify-center p-8 relative">
+            <div class="flex min-h-screen items-center justify-center p-4 md:p-6 relative">
                 <div @click.away="bankInitialModalOpen = false"
-                    class="bg-surface w-full max-w-5xl rounded-[56px] flex flex-col md:flex-row shadow-2xl border border-white/20 animate-scaleUp overflow-hidden">
-                    <button @click="bankInitialModalOpen = false"
-                        class="absolute top-10 right-10 z-[110] bg-white text-mainText hover:bg-secondary hover:text-white w-12 h-12 rounded-full flex items-center justify-center shadow-2xl transition-all hover:rotate-90">
-                        <i class="fas fa-times text-xl"></i>
-                    </button>
-                    <div class="w-full md:w-1/2 bg-black flex items-center justify-center p-10">
+                    class="bg-surface w-full max-w-5xl rounded-[28px] flex flex-col md:flex-row shadow-2xl border border-white/20 animate-scaleUp overflow-hidden relative">
+                    <div class="w-full md:w-1/2 bg-black flex items-center justify-center p-6 md:p-8">
                         <img :src="activeBankDoc"
-                            class="max-w-full max-h-[70vh] object-contain rounded-[32px] shadow-2xl border border-white/10">
+                            class="max-w-full max-h-[72vh] object-contain rounded-2xl shadow-2xl border border-white/10">
                     </div>
-                    <div class="w-full md:w-1/2 p-7 flex flex-col justify-between bg-surface overflow-y-auto max-h-[88vh]">
+                    <div class="w-full md:w-1/2 p-6 md:p-7 flex flex-col justify-between bg-surface overflow-y-auto max-h-[88vh]">
                         <div>
-                            <h3 class="text-xl font-black text-mainText uppercase leading-none mb-4 tracking-tight">
-                                Settlement Setup</h3>
+                            <div class="flex items-center justify-between gap-3 mb-4">
+                                <h3 class="text-xl font-black text-mainText uppercase leading-none tracking-tight">
+                                    Settlement Setup</h3>
+                                <button @click="bankInitialModalOpen = false"
+                                    class="bg-navy/5 text-mainText hover:bg-secondary hover:text-white w-9 h-9 rounded-full flex items-center justify-center transition-all shrink-0">
+                                    <i class="fas fa-times text-sm"></i>
+                                </button>
+                            </div>
                             <div class="space-y-3.5">
                                 <div class="bg-navy/5 p-4 rounded-2xl border border-primary/10 flex justify-between items-center gap-3">
                                     <div class="min-w-0">
