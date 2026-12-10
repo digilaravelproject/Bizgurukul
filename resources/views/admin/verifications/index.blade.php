@@ -605,9 +605,9 @@
                         <img :src="activeBankDoc"
                             class="max-w-full max-h-[72vh] object-contain rounded-2xl shadow-2xl border border-white/10">
                     </div>
-                    <div class="w-full md:w-1/2 p-6 md:p-7 flex flex-col justify-between bg-surface overflow-y-auto max-h-[88vh]">
+                    <div class="w-full md:w-1/2 p-7 md:p-8 flex flex-col justify-between bg-surface overflow-y-auto max-h-[90vh]">
                         <div>
-                            <div class="flex items-center justify-between gap-3 mb-4">
+                            <div class="flex items-center justify-between gap-4 pb-4 mb-5 border-b border-navy/5">
                                 <h3 class="text-xl font-black text-mainText uppercase leading-none tracking-tight">
                                     Settlement Setup</h3>
                                 <button @click="bankInitialModalOpen = false"
@@ -615,8 +615,8 @@
                                     <i class="fas fa-times text-sm"></i>
                                 </button>
                             </div>
-                            <div class="space-y-3.5">
-                                <div class="bg-navy/5 p-4 rounded-2xl border border-primary/10 flex justify-between items-center gap-3">
+                            <div class="space-y-4">
+                                <div class="bg-navy/5 p-4 md:p-5 rounded-2xl border border-primary/10 flex justify-between items-center gap-4">
                                     <div class="min-w-0">
                                         <label class="text-[9px] font-black text-mutedText uppercase tracking-[2px] block mb-1">Linked Identity</label>
                                         <p class="text-base font-black text-mainText truncate" x-text="activeInitialBankReq.user?.name"></p>
@@ -676,7 +676,7 @@
                                 </div>
                             </div>
                         </div>
-                        <div class="mt-5 pt-4 border-t border-navy/5 space-y-3">
+                        <div class="mt-6 pt-5 border-t border-navy/5 space-y-3">
                             <div class="flex gap-3">
                                 <button @click="processInitialBank('approve')"
                                     class="flex-1 brand-gradient text-white py-3 rounded-2xl font-black text-[11px] uppercase tracking-[2px] shadow-lg shadow-primary/20 hover:scale-[1.01] transition-all">Approve
