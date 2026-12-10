@@ -170,15 +170,23 @@
 
             {{-- Bank Status Filter Buttons --}}
             <div class="flex flex-wrap items-center justify-between gap-3 px-2">
-                <div class="flex items-center gap-3">
-                    <a href="{{ route('admin.verifications.index', ['bank_status' => 'pending', 'activeTab' => 'bank', 'search' => request('search'), 'per_page' => request('per_page', 20), 'start_date' => request('start_date'), 'end_date' => request('end_date')]) }}"
+                <div class="flex flex-wrap items-center gap-3">
+                    <a href="{{ route('admin.verifications.index', ['bank_status' => 'pending', 'bank_kyc_status' => request('bank_kyc_status', 'all'), 'activeTab' => 'bank', 'search' => request('search'), 'per_page' => request('per_page', 20), 'start_date' => request('start_date'), 'end_date' => request('end_date')]) }}"
                         class="px-6 py-2.5 rounded-[18px] text-[10px] font-black uppercase tracking-[1px] transition-all {{ ($bankStatus ?? 'pending') === 'pending' ? 'bg-secondary text-white shadow-lg shadow-secondary/20' : 'bg-secondary/5 text-mutedText hover:bg-secondary/10' }}">
                         <i class="fas fa-clock mr-2 opacity-70"></i> Pending Requests ({{ $pendingBankCount }})
                     </a>
-                    <a href="{{ route('admin.verifications.index', ['bank_status' => 'verified', 'activeTab' => 'bank', 'search' => request('search'), 'per_page' => request('per_page', 20), 'start_date' => request('start_date'), 'end_date' => request('end_date')]) }}"
+                    <a href="{{ route('admin.verifications.index', ['bank_status' => 'verified', 'bank_kyc_status' => request('bank_kyc_status', 'all'), 'activeTab' => 'bank', 'search' => request('search'), 'per_page' => request('per_page', 20), 'start_date' => request('start_date'), 'end_date' => request('end_date')]) }}"
                         class="px-6 py-2.5 rounded-[18px] text-[10px] font-black uppercase tracking-[1px] transition-all {{ ($bankStatus ?? 'pending') === 'verified' ? 'bg-emerald-500 text-white shadow-lg shadow-emerald-500/20' : 'bg-emerald-50 text-emerald-600 hover:bg-emerald-100' }}">
                         <i class="fas fa-check-circle mr-2 opacity-70"></i> Verified Archive ({{ $verifiedBankCount }})
                     </a>
+                    <select onchange="const u = new URL(window.location.href); u.searchParams.set('activeTab', 'bank'); u.searchParams.set('bank_kyc_status', this.value); window.location.href = u.toString();"
+                        class="px-4 py-2.5 rounded-[18px] text-[10px] font-black uppercase tracking-[1px] bg-white border border-primary/15 text-mainText shadow-sm focus:outline-none focus:ring-2 focus:ring-primary/20 cursor-pointer">
+                        <option value="all" {{ request('bank_kyc_status', 'all') === 'all' ? 'selected' : '' }}>KYC: All</option>
+                        <option value="verified" {{ request('bank_kyc_status') === 'verified' ? 'selected' : '' }}>KYC: Verified</option>
+                        <option value="pending" {{ request('bank_kyc_status') === 'pending' ? 'selected' : '' }}>KYC: Pending</option>
+                        <option value="none" {{ request('bank_kyc_status') === 'none' ? 'selected' : '' }}>KYC: None</option>
+                        <option value="rejected" {{ request('bank_kyc_status') === 'rejected' ? 'selected' : '' }}>KYC: Rejected</option>
+                    </select>
                 </div>
                 <a href="{{ route('admin.verifications.export-kotak') }}"
                     class="px-5 py-2.5 rounded-[18px] text-[10px] font-black uppercase tracking-[1px] bg-primary text-white hover:bg-primary/90 shadow-lg shadow-primary/20 transition-all inline-flex items-center gap-2">
@@ -598,6 +606,7 @@
                                     <label class="text-[9px] font-black text-mutedText uppercase tracking-[3px] block mb-4">Linked Identity</label>
                                     <p class="text-xl font-black text-mainText" x-text="activeInitialBankReq.user?.name"></p>
                                     <p class="text-xs font-bold text-mutedText mt-1" x-text="activeInitialBankReq.user?.email"></p>
+                                    <p class="text-xs font-bold text-primary mt-1" x-show="activeInitialBankReq.user?.mobile" x-text="activeInitialBankReq.user?.mobile"></p>
                                 </div>
                                 <div class="text-right">
                                     <label class="text-[9px] font-black text-mutedText uppercase tracking-[3px] block mb-4">KYC Status</label>
@@ -698,6 +707,7 @@
                                 <label class="text-[9px] font-black text-mutedText uppercase tracking-[3px] block mb-1">User Entity</label>
                                 <p class="text-lg font-black text-mainText" x-text="activeBankReq.user?.name"></p>
                                 <p class="text-xs font-bold text-mutedText mt-0.5" x-text="activeBankReq.user?.email"></p>
+                                <p class="text-xs font-bold text-primary mt-0.5" x-show="activeBankReq.user?.mobile" x-text="activeBankReq.user?.mobile"></p>
                             </div>
                             <div class="text-right">
                                 <label class="text-[9px] font-black text-mutedText uppercase tracking-[3px] block mb-2">KYC Status</label>

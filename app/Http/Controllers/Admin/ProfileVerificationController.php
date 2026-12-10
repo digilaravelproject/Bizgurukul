@@ -21,6 +21,7 @@ class ProfileVerificationController extends Controller
     {
         $kycStatus = $request->get('kyc_status', 'pending');
         $bankStatus = $request->get('bank_status', 'pending');
+        $bankKycFilter = $request->get('bank_kyc_status', 'all');
         $search = $request->get('search');
         $startDate = $request->get('start_date');
         $endDate = $request->get('end_date');
@@ -86,6 +87,17 @@ class ProfileVerificationController extends Controller
             $bankInitialQuery->whereDate('created_at', '<=', $endDate);
         }
 
+        if ($bankKycFilter && $bankKycFilter !== 'all') {
+            if ($bankKycFilter === 'none') {
+                $bankInitialQuery->where(function ($q) {
+                    $q->whereDoesntHave('user.kyc')
+                      ->orWhereHas('user.kyc', fn($kq) => $kq->where('status', 'not_submitted'));
+                });
+            } else {
+                $bankInitialQuery->whereHas('user.kyc', fn($kq) => $kq->where('status', $bankKycFilter));
+            }
+        }
+
         $pendingBankInitial = $bankInitialQuery->latest()->paginate($perPage, ['*'], 'bank_initial_page');
 
         // 3. Bank Update Requests (Filtered by bankStatus, search & date)
@@ -112,6 +124,17 @@ class ProfileVerificationController extends Controller
 
         if ($endDate) {
             $bankUpdateQuery->whereDate('created_at', '<=', $endDate);
+        }
+
+        if ($bankKycFilter && $bankKycFilter !== 'all') {
+            if ($bankKycFilter === 'none') {
+                $bankUpdateQuery->where(function ($q) {
+                    $q->whereDoesntHave('user.kyc')
+                      ->orWhereHas('user.kyc', fn($kq) => $kq->where('status', 'not_submitted'));
+                });
+            } else {
+                $bankUpdateQuery->whereHas('user.kyc', fn($kq) => $kq->where('status', $bankKycFilter));
+            }
         }
 
         $pendingBankUpdates = $bankUpdateQuery->latest()->paginate($perPage, ['*'], 'bank_update_page');
