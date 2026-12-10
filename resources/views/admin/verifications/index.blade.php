@@ -609,73 +609,75 @@
                         <img :src="activeBankDoc"
                             class="max-w-full max-h-[70vh] object-contain rounded-[32px] shadow-2xl border border-white/10">
                     </div>
-                    <div class="w-full md:w-1/2 p-14 flex flex-col bg-surface overflow-y-auto max-h-[85vh]">
-                        <h3 class="text-3xl font-black text-mainText uppercase leading-none mb-8 tracking-tighter">
-                            Settlement Setup</h3>
-                        <div class="space-y-8 flex-1">
-                            <div class="bg-navy/5 p-8 rounded-[32px] border border-primary/10 flex justify-between items-center">
-                                <div>
-                                    <label class="text-[9px] font-black text-mutedText uppercase tracking-[3px] block mb-4">Linked Identity</label>
-                                    <p class="text-xl font-black text-mainText" x-text="activeInitialBankReq.user?.name"></p>
-                                    <p class="text-xs font-bold text-mutedText mt-1" x-text="activeInitialBankReq.user?.email"></p>
-                                    <p class="text-xs font-bold text-primary mt-1" x-show="activeInitialBankReq.user?.mobile" x-text="activeInitialBankReq.user?.mobile"></p>
+                    <div class="w-full md:w-1/2 p-7 flex flex-col justify-between bg-surface overflow-y-auto max-h-[88vh]">
+                        <div>
+                            <h3 class="text-xl font-black text-mainText uppercase leading-none mb-4 tracking-tight">
+                                Settlement Setup</h3>
+                            <div class="space-y-3.5">
+                                <div class="bg-navy/5 p-4 rounded-2xl border border-primary/10 flex justify-between items-center gap-3">
+                                    <div class="min-w-0">
+                                        <label class="text-[9px] font-black text-mutedText uppercase tracking-[2px] block mb-1">Linked Identity</label>
+                                        <p class="text-base font-black text-mainText truncate" x-text="activeInitialBankReq.user?.name"></p>
+                                        <p class="text-[11px] font-bold text-mutedText truncate" x-text="activeInitialBankReq.user?.email"></p>
+                                        <p class="text-[11px] font-bold text-primary mt-0.5" x-show="activeInitialBankReq.user?.mobile" x-text="activeInitialBankReq.user?.mobile"></p>
+                                    </div>
+                                    <div class="text-right shrink-0">
+                                        <label class="text-[9px] font-black text-mutedText uppercase tracking-[2px] block mb-1.5">KYC Status</label>
+                                        <span :class="{
+                                            'bg-green-50 text-green-600 border-green-200': activeInitialBankReq.user?.kyc_status === 'verified',
+                                            'bg-amber-50 text-amber-600 border-amber-200': activeInitialBankReq.user?.kyc_status === 'pending',
+                                            'bg-red-50 text-red-600 border-red-200': activeInitialBankReq.user?.kyc_status === 'rejected',
+                                            'bg-navy text-mutedText border-primary/5': !activeInitialBankReq.user?.kyc_status || activeInitialBankReq.user?.kyc_status === 'not_submitted'
+                                        }" class="px-2.5 py-1 rounded-lg text-[10px] font-black uppercase tracking-wider border shadow-sm inline-block" x-text="activeInitialBankReq.user?.kyc_status === 'not_submitted' ? 'NONE' : (activeInitialBankReq.user?.kyc_status || 'NONE').toUpperCase()"></span>
+                                    </div>
                                 </div>
-                                <div class="text-right">
-                                    <label class="text-[9px] font-black text-mutedText uppercase tracking-[3px] block mb-4">KYC Status</label>
-                                    <span :class="{
-                                        'bg-green-50 text-green-600 border-green-200': activeInitialBankReq.user?.kyc_status === 'verified',
-                                        'bg-amber-50 text-amber-600 border-amber-200': activeInitialBankReq.user?.kyc_status === 'pending',
-                                        'bg-red-50 text-red-600 border-red-200': activeInitialBankReq.user?.kyc_status === 'rejected',
-                                        'bg-navy text-mutedText border-primary/5': !activeInitialBankReq.user?.kyc_status || activeInitialBankReq.user?.kyc_status === 'not_submitted'
-                                    }" class="px-3 py-1.5 rounded-xl text-[10px] font-black uppercase tracking-wider border shadow-sm" x-text="activeInitialBankReq.user?.kyc_status === 'not_submitted' ? 'NONE' : (activeInitialBankReq.user?.kyc_status || 'NONE').toUpperCase()"></span>
-                                </div>
-                            </div>
-                            <div class="space-y-6">
-                                <div class="grid grid-cols-2 gap-6">
-                                    <div
-                                        class="p-6 bg-white rounded-3xl shadow-sm border border-navy/5 group hover:border-primary/20 transition-all">
+                                <div class="space-y-3">
+                                    <div class="grid grid-cols-2 gap-3">
+                                        <div
+                                            class="p-3.5 bg-white rounded-2xl shadow-sm border border-navy/5 group hover:border-primary/20 transition-all">
+                                            <p
+                                                class="text-[9px] font-black uppercase text-mutedText tracking-widest mb-1 group-hover:text-primary transition-colors">
+                                                Bank Name</p>
+                                            <p class="text-sm font-black text-mainText uppercase leading-snug"
+                                                x-text="activeInitialBankReq.bank_name"></p>
+                                        </div>
+                                        <div
+                                            class="p-3.5 bg-white rounded-2xl shadow-sm border border-navy/5 group hover:border-primary/20 transition-all">
+                                            <p
+                                                class="text-[9px] font-black uppercase text-mutedText tracking-widest mb-1 group-hover:text-primary transition-colors">
+                                                Account Type</p>
+                                            <p class="text-sm font-black text-secondary uppercase leading-snug"
+                                                x-text="activeInitialBankReq.account_type || 'N/A'"></p>
+                                        </div>
+                                    </div>
+                                    <div class="p-3.5 bg-white rounded-2xl shadow-sm border border-navy/5 group">
                                         <p
                                             class="text-[9px] font-black uppercase text-mutedText tracking-widest mb-1 group-hover:text-primary transition-colors">
-                                            Bank Name</p>
-                                        <p class="text-2xl font-black text-mainText uppercase leading-none"
-                                            x-text="activeInitialBankReq.bank_name"></p>
+                                            Holder Name (Match Test)</p>
+                                        <p class="text-sm font-black text-primary uppercase leading-snug"
+                                            x-text="activeInitialBankReq.account_holder_name"></p>
                                     </div>
-                                    <div
-                                        class="p-6 bg-white rounded-3xl shadow-sm border border-navy/5 group hover:border-primary/20 transition-all">
-                                        <p
-                                            class="text-[9px] font-black uppercase text-mutedText tracking-widest mb-1 group-hover:text-primary transition-colors">
-                                            Account Type</p>
-                                        <p class="text-xl font-black text-secondary uppercase leading-none"
-                                            x-text="activeInitialBankReq.account_type || 'N/A'"></p>
-                                    </div>
-                                </div>
-                                <div class="p-6 bg-white rounded-3xl shadow-sm border border-navy/5 group">
-                                    <p
-                                        class="text-[9px] font-black uppercase text-mutedText tracking-widest mb-1 group-hover:text-primary transition-colors">
-                                        Holder Name (Match Test)</p>
-                                    <p class="text-xl font-black text-primary uppercase leading-none"
-                                        x-text="activeInitialBankReq.account_holder_name"></p>
-                                </div>
-                                <div class="grid grid-cols-2 gap-6">
-                                    <div class="p-6 bg-white rounded-3xl shadow-sm border border-navy/5">
-                                        <p class="text-[9px] font-black uppercase text-mutedText tracking-widest mb-1">
-                                            Account Pattern</p>
-                                        <p class="text-lg font-black text-mainText tracking-widest"
-                                            x-text="activeInitialBankReq.account_number"></p>
-                                    </div>
-                                    <div class="p-6 bg-white rounded-3xl shadow-sm border border-navy/5">
-                                        <p class="text-[9px] font-black uppercase text-mutedText tracking-widest mb-1">IFSC
-                                            Vector</p>
-                                        <p class="text-lg font-black text-mainText uppercase tracking-[2px]"
-                                            x-text="activeInitialBankReq.ifsc_code"></p>
+                                    <div class="grid grid-cols-2 gap-3">
+                                        <div class="p-3.5 bg-white rounded-2xl shadow-sm border border-navy/5">
+                                            <p class="text-[9px] font-black uppercase text-mutedText tracking-widest mb-1">
+                                                Account Pattern</p>
+                                            <p class="text-sm font-black text-mainText tracking-wider"
+                                                x-text="activeInitialBankReq.account_number"></p>
+                                        </div>
+                                        <div class="p-3.5 bg-white rounded-2xl shadow-sm border border-navy/5">
+                                            <p class="text-[9px] font-black uppercase text-mutedText tracking-widest mb-1">IFSC
+                                                Vector</p>
+                                            <p class="text-sm font-black text-mainText uppercase tracking-wider"
+                                                x-text="activeInitialBankReq.ifsc_code"></p>
+                                        </div>
                                     </div>
                                 </div>
                             </div>
                         </div>
-                        <div class="mt-12 pt-8 border-t border-navy/5 space-y-4">
-                            <div class="flex gap-4">
+                        <div class="mt-5 pt-4 border-t border-navy/5 space-y-3">
+                            <div class="flex gap-3">
                                 <button @click="processInitialBank('approve')"
-                                    class="flex-1 brand-gradient text-white py-5 rounded-[24px] font-black text-[11px] uppercase tracking-[2px] shadow-2xl shadow-primary/20 hover:scale-[1.02] transition-all">Approve
+                                    class="flex-1 brand-gradient text-white py-3 rounded-2xl font-black text-[11px] uppercase tracking-[2px] shadow-lg shadow-primary/20 hover:scale-[1.01] transition-all">Approve
                                     Setup</button>
                                 <button @click="showBankInitialReject = true"
                                     class="flex-1 bg-surface border border-secondary text-secondary py-5 rounded-[24px] font-black text-[11px] uppercase tracking-[2px] hover:bg-secondary/5 transition-all">Reject</button>
