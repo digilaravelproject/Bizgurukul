@@ -232,10 +232,12 @@ class ProfileVerificationController extends Controller
         }
     }
 
-    public function exportKotakBeneficiaries()
+    public function exportKotakBeneficiaries(Request $request)
     {
+        $filters = $request->only(['bank_status', 'bank_kyc_status', 'search', 'start_date', 'end_date']);
+
         return \Maatwebsite\Excel\Facades\Excel::download(
-            new \App\Exports\KotakBeneficiaryExport(),
+            new \App\Exports\KotakBeneficiaryExport($filters),
             'kotak_beneficiaries_' . now()->format('Y-m-d_His') . '.xlsx'
         );
     }

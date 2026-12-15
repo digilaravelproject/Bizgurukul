@@ -200,9 +200,9 @@
                         </div>
                     </div>
                 </div>
-                <a href="{{ route('admin.verifications.export-kotak') }}"
+                <a href="{{ route('admin.verifications.export-kotak', request()->query()) }}"
                     class="inline-flex items-center gap-2 h-9 px-5 rounded-[18px] text-[10px] font-black uppercase tracking-[1px] bg-primary text-white hover:bg-primary/90 shadow-lg shadow-primary/20 transition-all whitespace-nowrap">
-                    <i class="fas fa-file-excel"></i> Export Kotak Sheet (New Only)
+                    <i class="fas fa-file-excel"></i> Export Kotak Sheet
                 </a>
             </div>
             {{-- Initial Setup --}}
