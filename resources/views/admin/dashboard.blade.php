@@ -423,6 +423,9 @@
                                 <button @click="period = '6months'; selectedMonth = null; fetchStats()" :class="period === '6months' ? 'bg-primary text-white shadow-lg shadow-primary/30' :
                                                 'text-mutedText hover:text-mainText'"
                                     class="px-4 py-1.5 rounded-lg text-xs font-bold transition-all">6 Months</button>
+                                <button @click="period = 'lifetime'; selectedMonth = null; fetchStats()" :class="period === 'lifetime' ? 'bg-primary text-white shadow-lg shadow-primary/30' :
+                                                'text-mutedText hover:text-mainText'"
+                                    class="px-4 py-1.5 rounded-lg text-xs font-bold transition-all">Lifetime</button>
                             </div>
                         </div>
 

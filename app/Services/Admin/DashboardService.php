@@ -482,6 +482,25 @@ class DashboardService
                         ];
                     }
                     break;
+
+                case 'lifetime':
+                    $stats = $query
+                        ->selectRaw('DATE_FORMAT(created_at, "%Y-%m") as month, SUM(amount) as total')
+                        ->groupBy('month')
+                        ->orderBy('month', 'asc')
+                        ->pluck('total', 'month');
+
+                    foreach ($stats as $key => $total) {
+                        $date = Carbon::createFromFormat('Y-m', $key);
+                        $labels[] = $date->format('M Y');
+                        $data[] = (float) $total;
+                        $monthsList[] = [
+                            'key' => $key,
+                            'label' => $date->format('M Y'),
+                            'short' => $date->format('M')
+                        ];
+                    }
+                    break;
             }
         } catch (\Exception $e) {
             Log::error('Chart Data Error: ' . $e->getMessage());
