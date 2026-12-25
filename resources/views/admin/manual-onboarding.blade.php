@@ -286,7 +286,7 @@
                                 class="w-full px-4 py-2.5 bg-white border border-slate-300 rounded-lg text-sm focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all outline-none">
                                 <option value="razorpay">Razorpay (Production Parity)</option>
                                 <option value="cashfree">Cashfree (Production Parity)</option>
-                                <option value="manual_admin">Offline / RTGS / Manual</option>
+                                <option value="manual">Offline / RTGS / Manual</option>
                             </select>
                         </div>
 
@@ -355,28 +355,28 @@
     <script>
         function manualOnboarding() {
             return {
-                mode: 'lead',
+                mode: @json(old('mode', 'lead')),
                 searchQuery: '',
                 leads: [],
-                selectedLeadId: null,
+                selectedLeadId: @json(old('lead_id')),
                 selectedLeadName: '',
                 sponsorName: '',
                 isLoading: false,
                 formData: {
-                    name: '',
-                    email: '',
-                    mobile: '',
-                    password: '{{ Str::random(12) }}',
-                    gender: 'male',
-                    state_id: '',
-                    referral_code: '',
-                    bundle_id: '',
-                    payment_method: 'manual_admin',
-                    gateway_payment_id: '',
-                    gateway_order_id: '',
-                    utr_number: '',
-                    amount: '',
-                    payment_date: '{{ date("Y-m-d") }}'
+                    name: @json(old('name', '')),
+                    email: @json(old('email', '')),
+                    mobile: @json(old('mobile', '')),
+                    password: @json(old('password', Str::random(12))),
+                    gender: @json(old('gender', 'male')),
+                    state_id: @json(old('state_id', '')),
+                    referral_code: @json(old('referral_code', '')),
+                    bundle_id: @json(old('bundle_id', '')),
+                    payment_method: @json(old('payment_method', 'manual')),
+                    gateway_payment_id: @json(old('gateway_payment_id', '')),
+                    gateway_order_id: @json(old('gateway_order_id', '')),
+                    utr_number: @json(old('utr_number', '')),
+                    amount: @json(old('amount', '')),
+                    payment_date: @json(old('payment_date', date('Y-m-d')))
                 },
 
                 fetchLeads() {
