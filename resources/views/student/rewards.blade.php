@@ -231,7 +231,7 @@
                             <div class="w-6 h-6 rounded-lg bg-primary/10 flex items-center justify-center shrink-0">
                                 <i class="fas fa-rocket text-primary text-[10px] sm:text-xs"></i>
                             </div>
-                            <span class="truncate">{{ $achievementData['next_achievement'] ? $achievementData['next_achievement']->short_title : 'All Achieved' }}</span>
+                            <span class="truncate">{{ $achievementData['next_achievement'] ? $achievementData['next_achievement']->short_title : ($achievementData['current_milestone'] ? 'All Achieved' : 'None Active') }}</span>
                         </h4>
                     </div>
                 </div>
@@ -246,10 +246,15 @@
                         <div class="h-full bg-primary transition-all duration-1500 shadow-[0_0_10px_rgba(var(--color-primary),0.6)] rounded-full" style="width: {{ $currentMilestonePercent }}%"></div>
                     </div>
                 </div>
-                @else
+                @elseif($achievementData['current_milestone'])
                 <div class="mt-6 sm:mt-8 py-5 px-8 brand-gradient rounded-[1.5rem] sm:rounded-[2rem] shadow-2xl shadow-primary/30 flex items-center gap-4 justify-center text-white">
                     <i class="fas fa-trophy text-xl sm:text-2xl text-amber-300 animate-bounce"></i>
                     <span class="text-[10px] sm:text-xs font-black uppercase tracking-[3px]">All Milestones Achieved</span>
+                </div>
+                @else
+                <div class="mt-6 sm:mt-8 py-5 px-8 bg-primary/5 border border-primary/15 rounded-[1.5rem] sm:rounded-[2rem] flex items-center gap-3 justify-center text-mutedText">
+                    <i class="fas fa-calendar-times text-lg text-primary/60"></i>
+                    <span class="text-[10px] sm:text-xs font-black uppercase tracking-[2px]">No Active Milestones</span>
                 </div>
                 @endif
             </div>
@@ -267,7 +272,7 @@
             </div>
 
             <div class="grid grid-cols-1 md:grid-cols-2 gap-6 flex-1">
-                @foreach($allMilestones as $milestone)
+                @forelse($allMilestones as $milestone)
                     @php
                         $status = $userMilestones[$milestone->id] ?? 'locked';
                         $isLocked = $status === 'locked';
@@ -352,7 +357,15 @@
                             @endif
                         </div>
                     </div>
-                @endforeach
+                @empty
+                    <div class="col-span-full flex flex-col items-center justify-center py-12 text-center bg-primary/5 rounded-3xl border border-dashed border-primary/20">
+                        <div class="w-12 h-12 rounded-2xl bg-primary/10 flex items-center justify-center text-primary mb-3">
+                            <i class="fas fa-trophy text-xl opacity-70"></i>
+                        </div>
+                        <h4 class="text-sm font-black text-mainText uppercase tracking-wider">No Active Milestones</h4>
+                        <p class="text-xs text-mutedText mt-1">There are no live reward milestones right now. Check back soon!</p>
+                    </div>
+                @endforelse
             </div>
         </div>
     </div>

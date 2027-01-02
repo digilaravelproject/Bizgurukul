@@ -40,6 +40,15 @@ class Achievement extends Model
         return $query->where('achievements.status', true);
     }
 
+    public function scopeNotExpired($query)
+    {
+        $now = now();
+        return $query->where(function ($q) use ($now) {
+            $q->whereNull('achievements.end_date')
+              ->orWhere('achievements.end_date', '>=', $now);
+        });
+    }
+
     public function getRewardImageUrlAttribute(): ?string
     {
         return $this->reward_image

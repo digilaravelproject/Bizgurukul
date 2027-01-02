@@ -18,7 +18,7 @@
                 Refund <span class="text-white bg-clip-text brand-gradient">Policy</span>
             </h1>
             <p class="text-mutedText">
-                This Refund Policy applies to all digital products and courses offered on Skillspehle, owned and operated by Shrivardhankar Enterprises (“Company”, “we”, “our”, or “us”).
+                This Refund Policy applies to all digital products and courses offered on Skillspehle (“Company”, “we”, “our”, or “us”).
             </p>
         </div>
 
@@ -121,7 +121,7 @@
                 <div>
                     <h3 class="text-xl font-black text-mainText mb-2">Need Help?</h3>
                     <p class="text-mutedText text-sm mb-2">For payment-related concerns or technical issues regarding course access, please contact us.</p>
-                    <p class="text-xs font-bold text-mutedText uppercase tracking-wider">Operated by: <span class="text-mainText">Shrivardhankar Enterprises</span></p>
+                    <p class="text-xs font-bold text-mutedText uppercase tracking-wider">Operated by: <span class="text-mainText">Skillspehle</span></p>
                 </div>
                 <div class="flex flex-col gap-3 w-full md:w-auto">
                     <a href="mailto:support@skillspehle.com" class="px-6 py-3 rounded-xl brand-gradient text-white font-bold hover:shadow-lg hover:shadow-primary/30 transition-all duration-300 flex items-center justify-center gap-2 group hover:-translate-y-0.5">

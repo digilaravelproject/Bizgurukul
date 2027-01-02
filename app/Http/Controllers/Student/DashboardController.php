@@ -104,6 +104,7 @@ class DashboardController extends Controller
             $achievementData = $this->achievementService->getDashboardData($user);
 
             $allAchievements = Achievement::active()
+                ->notExpired()
                 ->orderBy('priority', 'asc')
                 ->orderBy('target_amount', 'asc')
                 ->get();

@@ -111,8 +111,13 @@ class AchievementService
             ->orderBy('target_amount', 'asc')
             ->first();
 
-        // Highest achieved/claimed milestone
+        // Highest achieved/claimed milestone (only currently active & non-expired)
         $currentMilestone = $user->achievements()
+            ->where('achievements.status', true)
+            ->where(function ($query) use ($now) {
+                $query->whereNull('achievements.end_date')
+                      ->orWhere('achievements.end_date', '>=', $now);
+            })
             ->wherePivotIn('status', ['unlocked', 'claimed'])
             ->orderBy('priority', 'desc')
             ->orderBy('target_amount', 'desc')
@@ -147,13 +152,13 @@ class AchievementService
         $totalRange = $targetAmount;
         $percentage = $nextAchievement 
             ? ($totalRange > 0 ? min(100, max(0, ($progressInRange / $totalRange) * 100)) : 100)
-            : 100;
+            : ($currentMilestone ? 100 : 0);
 
         // Overall progress percentage
-        $maxTarget = Achievement::active()->max('target_amount') ?: 1000000;
+        $maxTarget = Achievement::active()->notExpired()->max('target_amount') ?: 1000000;
         $overallPercentage = $nextAchievement 
             ? min(100, ($user->getAvailableEarningsForRewards() / $maxTarget) * 100)
-            : 100;
+            : ($currentMilestone ? 100 : 0);
 
         return [
             'total_earned' => $currentEarningsInRange,
